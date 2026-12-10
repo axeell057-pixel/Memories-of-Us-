@@ -6,17 +6,36 @@ let currentPaperZ = 100;
 const paperSfx = document.getElementById('sfx-paper');
 const openSfx  = document.getElementById('sfx-open');
 
+// Putar efek suara tanpa error kalau file gagal dimuat / diblokir browser
+function playSfx(audio) {
+    if (!audio) return;
+    try {
+        audio.currentTime = 0;
+        const p = audio.play();
+        if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+}
+
 class DraggablePaper {
     constructor(el) {
-        this.el       = el;
+        this.el         = el;
         this.isDragging = false;
-        this.posX     = 0;
-        this.posY     = 0;
-        this.rotation = Math.random() * 14 - 7; // -7 s/d +7 derajat
+        this.posX       = 0;
+        this.posY       = 0;
+        this.rotation   = Math.random() * 14 - 7; // -7 s/d +7 derajat
         this.init();
     }
 
     init() {
+        // Kertas yang posisinya mepet kanan digeser masuk layar (penting di HP)
+        if (!this.el.classList.contains('fixed-layer')) {
+            const parent  = this.el.offsetParent;
+            const maxLeft = (parent ? parent.clientWidth : window.innerWidth) - this.el.offsetWidth - 8;
+            if (this.el.offsetLeft > maxLeft) {
+                this.el.style.left = Math.max(8, maxLeft) + 'px';
+            }
+        }
+
         this.el.style.transform = `rotate(${this.rotation}deg)`;
 
         const onStart = (e) => {
@@ -25,14 +44,11 @@ class DraggablePaper {
 
             this.isDragging = true;
 
-            // z index
             if (this.el.classList.contains('paper-layer')) {
                 this.el.style.zIndex = currentPaperZ++;
             }
 
-            // Suara kertas
-            paperSfx.currentTime = 0;
-            paperSfx.play();
+            playSfx(paperSfx);
 
             const { clientX, clientY } = this.getCoords(e);
             this.startX = clientX - this.posX;
@@ -69,7 +85,6 @@ class DraggablePaper {
         window.addEventListener('touchend', onEnd);
     }
 
-    // Helper ambil koordinat dari mouse atau touch
     getCoords(e) {
         if (e.touches && e.touches.length > 0) {
             return { clientX: e.touches[0].clientX, clientY: e.touches[0].clientY };
@@ -82,25 +97,30 @@ class DraggablePaper {
 /* ============================================
    BUKA AMPLOP
    ============================================ */
+let envelopeOpened = false;
+
 function openEnvelope() {
-    openSfx.play();
+    if (envelopeOpened) return;
+    envelopeOpened = true;
+
+    playSfx(openSfx);
 
     const wrapper = document.getElementById('envelope-wrapper');
     wrapper.classList.add('open');
     startPetals();
 
-    // Munculkan semua kertas & dekorasi secara bertahap setelah amplop mulai terbuka
+    // Munculkan semua kertas & dekorasi satu-satu setelah amplop mulai terbuka
     setTimeout(() => {
         const allItems = document.querySelectorAll('.paper');
         allItems.forEach((el, index) => {
             setTimeout(() => {
                 el.classList.add('loaded');
                 new DraggablePaper(el);
-            }, index * 120); // muncul satu-satu
+            }, index * 120);
         });
-       setTimeout(() => {
-                document.getElementById('vault-btn').classList.add('visible');
-            }, allItems.length * 120 + 400);
+        setTimeout(() => {
+            document.getElementById('vault-btn').classList.add('visible');
+        }, allItems.length * 120 + 400);
     }, 600);
 }
 
@@ -114,7 +134,8 @@ function togglePlay() {
     const btn    = document.getElementById('playBtn');
 
     if (audio.paused) {
-        audio.play();
+        const p = audio.play();
+        if (p && p.catch) p.catch(() => {});
         player.classList.add('playing');
         btn.textContent = '⏸';
     } else {
@@ -124,60 +145,51 @@ function togglePlay() {
     }
 }
 
-// Loading screen
+
+/* ============================================
+   LOADING SCREEN
+   ============================================ */
 window.addEventListener('load', () => {
     setTimeout(() => {
         document.getElementById('loading-screen').classList.add('hide');
     }, 1800);
 });
 
-// Petals jatuh (mulai setelah amplop dibuka)
+
+/* ============================================
+   KELOPAK / JEJAK KAKI JATUH (mulai setelah amplop dibuka)
+   ============================================ */
+let petalsStarted = false;
+
 function startPetals() {
-    const petals = ['🌸', '🌷', '✿', '❀'];
+    if (petalsStarted) return;
+    petalsStarted = true;
+
+    const petals = ['🐾', '🌼', '❤️', '🍂'];
+
     function spawnPetal() {
         const p = document.createElement('div');
         p.classList.add('petal');
         p.textContent = petals[Math.floor(Math.random() * petals.length)];
         p.style.left = Math.random() * 100 + 'vw';
         p.style.top = '-40px';
-        p.style.fontSize = (0.7 + Math.random() * 0.8) + 'rem';
+        p.style.fontSize = (0.8 + Math.random() * 0.8) + 'rem';
         const dur = 7 + Math.random() * 8;
         p.style.animationDuration = dur + 's';
         p.style.animationDelay = Math.random() * 3 + 's';
         document.body.appendChild(p);
         setTimeout(() => p.remove(), (dur + 4) * 1000);
     }
-    setInterval(spawnPetal, 1000);
-    for (let i = 0; i < 5; i++) spawnPetal();
-}
-// Loading Screen
-window.addEventListener('load', () => {
-    setTimeout(() => {
-        document.getElementById('loading-screen').classList.add('hide');
-    }, 1800);
-});
 
-// Petals
-function startPetals() {
-    const petals = ['🌸', '🌷', '✿', '❀'];
-    function spawnPetal() {
-        const p = document.createElement('div');
-        p.classList.add('petal');
-        p.textContent = petals[Math.floor(Math.random() * petals.length)];
-        p.style.left = Math.random() * 100 + 'vw';
-        p.style.fontSize = (0.7 + Math.random() * 0.8) + 'rem';
-        const dur = 7 + Math.random() * 8;
-        p.style.animationDuration = dur + 's';
-        p.style.animationDelay = Math.random() * 3 + 's';
-        document.body.appendChild(p);
-        setTimeout(() => p.remove(), (dur + 4) * 1000);
-    }
     setInterval(spawnPetal, 1000);
     for (let i = 0; i < 5; i++) spawnPetal();
 }
 
-// Memory Vault
-const PASSWORD = "160326";
+
+/* ============================================
+   MEMORY VAULT
+   ============================================ */
+const PASSWORD = "snoopy"; // GANTI dengan kode yang cuma kalian berdua tau
 
 function openVault() {
     document.getElementById('vault-overlay').classList.add('open');
@@ -206,12 +218,20 @@ function checkPassword() {
         document.getElementById('vault-content').classList.add('show');
         document.getElementById('vault-overlay').querySelector('.vault-lock-icon').textContent = '🔓';
     } else {
-        error.textContent = 'kode salah, coba lagi. 🌸';
+        error.textContent = 'kode salah, coba lagi. 🐾';
         document.getElementById('vault-input').value = '';
         document.getElementById('vault-input').focus();
     }
 }
 
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeVault();
+});
+
+
+/* ============================================
+   PREVIEW / READ MODE
+   ============================================ */
 function togglePreview() {
     const body = document.body;
     const btn = document.getElementById('preview-btn');
@@ -219,10 +239,5 @@ function togglePreview() {
     if (!btn) return;
 
     body.classList.toggle('previewing');
-
-    if (body.classList.contains('previewing')) {
-        btn.textContent = 'read';
-    } else {
-        btn.textContent = 'preview';
-    }
+    btn.textContent = body.classList.contains('previewing') ? 'read' : 'preview';
 }
