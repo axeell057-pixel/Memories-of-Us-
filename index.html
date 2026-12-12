@@ -9,10 +9,20 @@
 </head>
 <body>
 
+    <!-- ===== LANGIT (matahari / bulan sesuai jam) ===== -->
+    <div id="sky-orb" class="orb-sun" aria-hidden="true"></div>
+
     <!-- ===== LOADING ===== -->
     <div id="loading-screen">
         <div class="loading-flower">🐶</div>
         <p class="loading-text">ada sesuatu buat kamu...</p>
+    </div>
+
+    <!-- ===== SAPAAN (muncul setelah amplop dibuka) ===== -->
+    <div id="greeting" onclick="skipGreeting()">
+        <h1 id="greeting-title"></h1>
+        <p id="greeting-sub"></p>
+        <p id="greeting-note" class="greeting-note"></p>
     </div>
 
     <!-- ===== VAULT ===== -->
@@ -176,6 +186,64 @@
             <span class="vault-btn-lock">🔒</span>
             <span class="vault-btn-text">Our Memories</span>
         </div>
+    </div>
+
+    <!-- ===== STIKER HITUNG HARI ===== -->
+    <div id="day-counter" aria-live="polite">
+        <div class="dc-num" id="dc-num">0</div>
+        <div class="dc-unit">hari</div>
+        <div class="dc-text">kita udah jalanin takdir bareng</div>
+        <div class="dc-sub" id="dc-sub"></div>
+    </div>
+
+    <!-- ===== ANJING KECIL (orisinal): rumah + versi tidur ===== -->
+    <div id="pup-home" class="sleeping" onclick="wakePup()" aria-hidden="true">
+        <svg viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg">
+            <rect x="45" y="100" width="130" height="64" fill="#d8432e" stroke="#1a1a1a" stroke-width="4"/>
+            <path d="M30 104 L110 52 L190 104 Z" fill="#b8321f" stroke="#1a1a1a" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M94 164 V138 a16 16 0 0 1 32 0 V164 Z" fill="#1a1a1a"/>
+            <g class="sleeper">
+                <ellipse cx="70" cy="42" rx="9" ry="5" transform="rotate(-35 70 42)" fill="#fffdf2" stroke="#1a1a1a" stroke-width="3"/>
+                <ellipse cx="108" cy="46" rx="34" ry="13" fill="#fffdf2" stroke="#1a1a1a" stroke-width="4"/>
+                <ellipse cx="100" cy="42" rx="10" ry="6" fill="#b89b86"/>
+                <circle cx="146" cy="44" r="15" fill="#fffdf2" stroke="#1a1a1a" stroke-width="4"/>
+                <ellipse cx="158" cy="49" rx="8" ry="6" fill="#fffdf2" stroke="#1a1a1a" stroke-width="3"/>
+                <path d="M139 36 q-15 4 -9 24 q11 0 14 -13 z" fill="#b89b86" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M146 42 q3 3 6 0" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="164" cy="48" r="3.5" fill="#1a1a1a"/>
+                <text class="zzz" x="172" y="24" font-family="Gochi Hand, cursive" font-size="20" fill="#1a1a1a">z Z</text>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Versi bangun: berdiri dan jalan -->
+    <div id="pup" onclick="petPup()" aria-hidden="true">
+        <div id="pup-bubble"></div>
+        <svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg">
+            <g class="bob">
+                <g class="tail" style="transform-origin: 28px 48px;">
+                    <ellipse cx="20" cy="42" rx="11" ry="6" transform="rotate(-35 20 42)" fill="#fffdf2" stroke="#1a1a1a" stroke-width="3"/>
+                </g>
+                <g class="legB" style="transform-origin: 40px 62px;"><rect x="35" y="62" width="10" height="20" rx="5" fill="#fffdf2" stroke="#1a1a1a" stroke-width="3"/></g>
+                <g class="legA" style="transform-origin: 53px 62px;"><rect x="48" y="62" width="10" height="20" rx="5" fill="#fffdf2" stroke="#1a1a1a" stroke-width="3"/></g>
+                <g class="legA" style="transform-origin: 79px 62px;"><rect x="74" y="62" width="10" height="20" rx="5" fill="#fffdf2" stroke="#1a1a1a" stroke-width="3"/></g>
+                <g class="legB" style="transform-origin: 91px 62px;"><rect x="86" y="62" width="10" height="20" rx="5" fill="#fffdf2" stroke="#1a1a1a" stroke-width="3"/></g>
+                <ellipse cx="58" cy="52" rx="32" ry="18" fill="#fffdf2" stroke="#1a1a1a" stroke-width="4"/>
+                <ellipse cx="48" cy="42" rx="10" ry="6" fill="#b89b86"/>
+                <circle cx="92" cy="34" r="17" fill="#fffdf2" stroke="#1a1a1a" stroke-width="4"/>
+                <ellipse cx="106" cy="40" rx="9" ry="7" fill="#fffdf2" stroke="#1a1a1a" stroke-width="3"/>
+                <ellipse cx="108" cy="48" rx="3" ry="4" fill="#f28ba0"/>
+                <ellipse cx="98" cy="30" rx="7" ry="6" fill="#b89b86"/>
+                <circle cx="98" cy="30" r="3" fill="#1a1a1a"/>
+                <circle cx="99" cy="29" r="1" fill="#fff"/>
+                <circle cx="113" cy="38" r="3.5" fill="#1a1a1a"/>
+                <g class="ear" style="transform-origin: 84px 22px;">
+                    <path d="M84 22 q-17 6 -11 28 q12 0 16 -14 z" fill="#b89b86" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/>
+                </g>
+                <path d="M79 44 q6 9 19 5" fill="none" stroke="#3b82c4" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="87" cy="54" r="3.5" fill="#f7d23e" stroke="#1a1a1a" stroke-width="2"/>
+            </g>
+        </svg>
     </div>
 
     <button id="preview-btn" onclick="togglePreview()" type="button">preview</button>

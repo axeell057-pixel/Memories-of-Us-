@@ -595,3 +595,187 @@ body::after {
     .envelope, .loading-flower, .album-art { animation: none; }
     .petal { display: none; }
 }
+
+/* ============================================
+   LANGIT SESUAI JAM (matahari / bulan)
+   ============================================ */
+#sky-orb {
+    position: fixed;
+    left: 46%; top: 4%;
+    width: 84px; height: 84px;
+    z-index: 1;
+    pointer-events: none;
+}
+#sky-orb.orb-sun {
+    border-radius: 50%;
+    background: #ffe066;
+    border: 4px solid var(--ink);
+    box-shadow: 0 0 0 12px rgba(255, 224, 102, 0.35);
+}
+#sky-orb.orb-sunset {
+    top: 14%;
+    border-radius: 50%;
+    background: #ff9a62;
+    border: 4px solid var(--ink);
+    box-shadow: 0 0 0 12px rgba(255, 154, 98, 0.35);
+}
+#sky-orb.orb-moon {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    background: transparent;
+    box-shadow: 18px 8px 0 0 #fff6d6;
+    filter: drop-shadow(0 0 12px rgba(255, 246, 214, 0.6));
+}
+
+/* ============================================
+   SAPAAN
+   ============================================ */
+#greeting {
+    position: fixed; inset: 0;
+    z-index: 9500;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 14px;
+    padding: 0 24px;
+    text-align: center;
+    color: var(--greet-ink, var(--ink));
+    opacity: 0;
+    pointer-events: none;
+    cursor: pointer;
+    transition: opacity 0.5s ease;
+}
+#greeting.show { opacity: 1; pointer-events: auto; }
+#greeting h1 {
+    font-family: var(--title);
+    font-weight: 400;
+    font-size: clamp(2rem, 7vw, 3.6rem);
+    line-height: 1.1;
+    margin: 0;
+    min-height: 1.2em;
+}
+#greeting p {
+    font-size: clamp(1.1rem, 3.2vw, 1.5rem);
+    max-width: 32ch;
+    min-height: 1.5em;
+}
+.greeting-note { font-size: 0.9rem !important; opacity: 0.65; }
+
+/* ============================================
+   KONFETI
+   ============================================ */
+.confetti {
+    position: fixed;
+    z-index: 20000;
+    pointer-events: none;
+    animation: confettiOut 1.8s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes confettiOut {
+    0%   { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 1; }
+    55%  { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(var(--rot)); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 220px)) scale(1) rotate(var(--rot)); opacity: 0; }
+}
+
+/* ============================================
+   STIKER HITUNG HARI
+   ============================================ */
+#day-counter {
+    position: fixed;
+    top: 14px; left: 14px;
+    z-index: 2100;
+    width: 134px;
+    padding: 10px 10px 12px;
+    text-align: center;
+    background: var(--yellow);
+    border: 3px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    transform: rotate(-4deg) scale(0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+#day-counter.visible { opacity: 1; transform: rotate(-4deg) scale(1); }
+.dc-num  { font-family: var(--title); font-size: 2.9rem; line-height: 1; }
+.dc-unit { font-family: var(--title); font-size: 1.2rem; }
+.dc-text { font-size: 0.85rem; line-height: 1.15; margin-top: 4px; }
+.dc-sub  { font-size: 0.82rem; margin-top: 7px; padding-top: 5px; border-top: 2px dashed var(--ink); }
+
+/* ============================================
+   ANJING KECIL
+   ============================================ */
+#pup-home {
+    position: fixed;
+    left: 50%; bottom: 14px;
+    width: 170px; margin-left: -85px;
+    z-index: 9;
+    cursor: pointer;
+}
+#pup-home svg { display: block; width: 100%; }
+#pup-home:not(.sleeping) .sleeper { display: none; }
+.zzz { animation: zzzFloat 2.4s ease-in-out infinite; }
+@keyframes zzzFloat {
+    0%, 100% { transform: translateY(0);   opacity: 1; }
+    50%      { transform: translateY(-6px); opacity: 0.5; }
+}
+
+#pup {
+    position: fixed;
+    bottom: 12px; left: 0;
+    width: 110px;
+    z-index: 1800;
+    display: none;
+    cursor: pointer;
+}
+#pup.show { display: block; }
+#pup svg { display: block; width: 100%; overflow: visible; }
+#pup.flip svg { transform: scaleX(-1); }
+#pup.hop { animation: pupHop 0.6s ease-out; }
+@keyframes pupHop {
+    0%, 100% { transform: translateY(0); }
+    40%      { transform: translateY(-26px); }
+}
+
+.tail { animation: wag 0.5s ease-in-out infinite alternate; }
+@keyframes wag { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+
+#pup.walking .bob  { animation: bob 0.45s ease-in-out infinite; }
+#pup.walking .legA { animation: legSwing 0.45s ease-in-out infinite alternate; }
+#pup.walking .legB { animation: legSwing 0.45s ease-in-out infinite alternate-reverse; }
+#pup.walking .ear  { animation: earFlap 0.45s ease-in-out infinite alternate; }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+@keyframes legSwing { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes earFlap { from { transform: rotate(0deg); } to { transform: rotate(-10deg); } }
+
+#pup-bubble {
+    position: absolute;
+    bottom: 100%; left: 50%;
+    margin-bottom: 4px;
+    padding: 4px 12px;
+    white-space: nowrap;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    font-family: var(--title);
+    font-size: 1rem;
+    opacity: 0;
+    transform: translateX(-50%) scale(0.6);
+    transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1);
+    pointer-events: none;
+}
+#pup-bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+/* ============================================
+   MOBILE TAMBAHAN
+   ============================================ */
+@media (max-width: 768px) {
+    #day-counter { width: 116px; padding: 8px 8px 10px; top: 10px; left: 10px; }
+    .dc-num { font-size: 2.4rem; }
+    #sky-orb { left: 52%; width: 64px; height: 64px; }
+    #sky-orb.orb-moon { width: 54px; height: 54px; }
+    #pup-home { width: 140px; margin-left: -70px; }
+    #pup { width: 90px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .zzz, .tail, #pup.walking .bob, #pup.walking .legA, #pup.walking .legB, #pup.walking .ear { animation: none; }
+    .confetti { display: none; }
+}
