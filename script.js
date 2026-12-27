@@ -319,6 +319,7 @@ function revealPapers() {
 
     const total = allItems.length * 110 + 500;
     setTimeout(() => document.getElementById('vault-btn').classList.add('visible'), total);
+    setTimeout(() => document.getElementById('cine-btn').classList.add('visible'), total + 300);
     setTimeout(showDayCounter, 600);
     if (!prefersReduced) setTimeout(wakePup, 2500);
 }
@@ -550,3 +551,319 @@ function togglePreview() {
     body.classList.toggle('previewing');
     btn.textContent = body.classList.contains('previewing') ? 'read' : 'preview';
 }
+
+
+
+/* ============================================
+   MODE CINEMATIC — malam hujan + pesan sinkron lagu
+   Lagu: 5 menit 16 detik (316 detik)
+   ============================================ */
+const CINE_DURATION = 316;
+
+// Format teks: "|" = pindah baris, [[...]] = kata berwarna emas, {days} = jumlah hari sejak kenal.
+// "t" = detik kapan baris mulai muncul (dibagi rata). Edit teks sesukamu.
+const CINE_LINES = [
+    { t: 6,   text: 'Lisa,|ini [[versi malam]] dari web kita.' },
+    { t: 20,  text: 'Kadang aku mikir,|kok bisa ya kita [[ketemu]].' },
+    { t: 34,  text: 'Padahal awalnya|cuma obrolan [[random]].' },
+    { t: 48,  text: 'Tapi dari obrolan kecil itu,|hariku jadi lebih [[seru]].' },
+    { t: 62,  text: 'Aku bingung jelasinnya,|tapi ngobrol sama kamu itu [[nyaman]].' },
+    { t: 76,  text: 'Sama kamu, aku bisa|[[jadi diriku sendiri]].' },
+    { t: 90,  text: 'Dan aku suka caramu|[[ngerespon]] hal-hal kecil.' },
+    { t: 104, text: 'Hal-hal kecil yang mungkin|kamu [[nggak sadar]] lakuin.' },
+    { t: 118, text: 'Kalau lagi capek,|[[istirahat]] ya.' },
+    { t: 132, text: 'Kamu nggak harus selalu|[[baik-baik aja]].' },
+    { t: 146, text: 'Kalau seneng, [[cerita]].|Kalau sedih, [[cerita]] juga.' },
+    { t: 160, text: 'Atau kalau cuma pengen ngobrol,|[[aku di sini]].' },
+    { t: 174, text: 'Di luar boleh [[hujan]],|asal kita [[nggak sendirian]].' },
+    { t: 188, text: 'Udah [[{days} hari]]|kita jalanin takdir bareng.' },
+    { t: 202, text: 'Dan 10 Desember itu,|jadi hari yang [[nggak bakal kulupa]].' },
+    { t: 216, text: '[[Es krim]], photobooth, nonton bareng...|semuanya jadi [[memori favoritku]].' },
+    { t: 230, text: 'Makasih udah [[hadir]]|di hidupku, Lisa.' },
+    { t: 244, text: 'Im really glad|[[i met you]].' },
+    { t: 258, text: 'Masih banyak [[cerita]]|yang pengen kita bikin.' },
+    { t: 272, text: '[[Pelan-pelan]] aja ya.|Aku [[nggak kemana-mana]].' },
+    { t: 292, text: 'Terimakasih, [[Lisa]]. 💛|— Axell' }
+];
+
+// Hasil mode rekam (opsional): isi dengan array detik, contoh [6.2, 19.8, ...]
+const CINE_TIMES = null;
+
+function lineTime(i) {
+    return (CINE_TIMES && CINE_TIMES[i] != null) ? CINE_TIMES[i] : CINE_LINES[i].t;
+}
+
+const CINE_REC = location.search.includes('rekam');
+const cine = {
+    open: false, ended: false, raf: 0, last: 0,
+    fake: false, fakeStart: 0, idx: -1, recIdx: 0, recTimes: [],
+    ctx: null, w: 0, h: 0, drops: [], leaves: [], stars: []
+};
+
+function cineDur() {
+    const a = document.getElementById('myAudio');
+    return (a && isFinite(a.duration) && a.duration > 30) ? a.duration : CINE_DURATION;
+}
+function cineTime() {
+    return cine.fake ? (performance.now() - cine.fakeStart) / 1000
+                     : document.getElementById('myAudio').currentTime;
+}
+
+function setPlayerUi(playing) {
+    document.getElementById('musicPlayer').classList.toggle('playing', playing);
+    document.getElementById('playBtn').textContent = playing ? '⏸' : '▶';
+}
+
+/* ---------- Latar kota ---------- */
+function buildSkyline() {
+    const svg = document.getElementById('cine-skyline');
+    if (svg.dataset.built) return;
+    svg.dataset.built = '1';
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    function layer(color, minH, maxH, winP) {
+        let x = 0, out = '';
+        while (x < 1000) {
+            const w = 40 + rnd() * 60, hg = minH + rnd() * (maxH - minH), y = 300 - hg;
+            out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${hg.toFixed(1)}" fill="${color}"/>`;
+            if (winP > 0) {
+                for (let wy = y + 10; wy < 292; wy += 16) {
+                    for (let wx = x + 8; wx < x + w - 10; wx += 14) {
+                        if (rnd() < winP) out += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="6" height="8" fill="#f6c76a" opacity="${(0.4 + rnd() * 0.5).toFixed(2)}"/>`;
+                    }
+                }
+            }
+            x += w + (rnd() < 0.3 ? 10 : 0);
+        }
+        return out;
+    }
+    svg.innerHTML = layer('#151b3b', 70, 170, 0) + layer('#0a0e24', 40, 130, 0.12);
+}
+
+/* ---------- Partikel: hujan, daun, bintang ---------- */
+const LEAF_COLORS = ['#d0602a', '#e08a2e', '#b8431f', '#f0b33c', '#8a3a1c'];
+
+function resizeCine() {
+    const c = document.getElementById('cine-canvas');
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    cine.w = window.innerWidth; cine.h = window.innerHeight;
+    c.width = cine.w * dpr; c.height = cine.h * dpr;
+    cine.ctx = c.getContext('2d');
+    cine.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function initParticles() {
+    const small = cine.w < 600;
+    const nDrops  = prefersReduced ? 40 : (small ? 110 : 220);
+    const nLeaves = prefersReduced ? 8  : (small ? 20 : 42);
+    cine.drops = Array.from({ length: nDrops }, () => ({
+        x: Math.random() * cine.w, y: Math.random() * cine.h,
+        len: 10 + Math.random() * 14, sp: 520 + Math.random() * 380, th: Math.random()
+    }));
+    cine.leaves = Array.from({ length: nLeaves }, () => ({
+        x: Math.random() * cine.w, y: Math.random() * cine.h,
+        s: 5 + Math.random() * 7, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 3,
+        vy: 30 + Math.random() * 50, sw: 0.6 + Math.random() * 1.2, ph: Math.random() * 6.28,
+        col: LEAF_COLORS[Math.floor(Math.random() * LEAF_COLORS.length)], th: Math.random()
+    }));
+    cine.stars = Array.from({ length: small ? 45 : 80 }, () => ({
+        x: Math.random() * cine.w, y: Math.random() * cine.h * 0.55,
+        r: 0.6 + Math.random() * 1.2, ph: Math.random() * 6.28
+    }));
+}
+
+function drawLeaf(ctx, l) {
+    ctx.save();
+    ctx.translate(l.x, l.y); ctx.rotate(l.rot);
+    ctx.fillStyle = l.col;
+    ctx.beginPath();
+    ctx.moveTo(0, -l.s);
+    ctx.quadraticCurveTo(l.s * 0.9, -l.s * 0.2, 0, l.s);
+    ctx.quadraticCurveTo(-l.s * 0.9, -l.s * 0.2, 0, -l.s);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(0, -l.s); ctx.lineTo(0, l.s); ctx.stroke();
+    ctx.restore();
+}
+
+/* ---------- Teks yang muncul kata per kata ---------- */
+function showLine(i) {
+    const box = document.getElementById('cine-text');
+    const old = box.querySelector('.cine-line:not(.out)');
+    if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 1100); }
+    if (i < 0) return;
+
+    const line = document.createElement('div');
+    line.className = 'cine-line';
+    const txt = CINE_LINES[i].text.replace('{days}', Math.max(0, daysBetween(FIRST_MET, new Date())));
+    let n = 0;
+    txt.split('|').forEach(row => {
+        const r = document.createElement('div');
+        const toks = row.trim().split(/(\[\[.*?\]\])/).filter(Boolean);
+        toks.forEach((tok, ti) => {
+            const hi = tok.startsWith('[[');
+            const t = hi ? tok.slice(2, -2) : tok;
+            const next = toks[ti + 1];
+            const words = t.split(/\s+/).filter(Boolean);
+            words.forEach((word, wi) => {
+                const s = document.createElement('span');
+                s.className = 'cw' + (hi ? ' hi' : '');
+                s.style.setProperty('--i', n++);
+                s.textContent = word;
+                r.appendChild(s);
+                const last = wi === words.length - 1;
+                // spasi hanya kalau memang ada spasi di teks asli (tanda baca nempel ke kata)
+                const needSpace = !last || (hi ? (next && /^\s/.test(next)) : /\s$/.test(tok));
+                if (needSpace) r.appendChild(document.createTextNode(' '));
+            });
+        });
+        line.appendChild(r);
+    });
+    box.appendChild(line);
+}
+
+function cineUpdateText(ct, dur) {
+    let active = -1;
+    for (let i = 0; i < CINE_LINES.length; i++) {
+        const s = lineTime(i);
+        const e = (i < CINE_LINES.length - 1) ? Math.min(lineTime(i + 1) - 1.4, s + 11) : dur + 5;
+        if (ct >= s && ct < e) { active = i; break; }
+    }
+    if (active !== cine.idx) { cine.idx = active; showLine(active); }
+}
+
+/* ---------- Loop animasi ---------- */
+function cineFrame(ts) {
+    if (!cine.open) return;
+    const dt = Math.min(0.05, (ts - cine.last) / 1000 || 0.016);
+    cine.last = ts;
+
+    const dur = cineDur();
+    const ct = cine.ended ? dur : cineTime();
+    const p = Math.min(1, ct / dur);
+
+    // hujan mereda di paruh akhir lagu, langit jadi cerah
+    const rain = cine.ended ? 0 : Math.max(0, Math.min(1, 1 - (p - 0.55) / 0.25));
+    const leaf = Math.min(1, p / 0.18 + 0.15);
+    document.getElementById('cine').style.setProperty('--clear', (1 - rain).toFixed(3));
+    document.getElementById('cine-bar').style.width = (p * 100) + '%';
+
+    if (!cine.ended && !CINE_REC) cineUpdateText(ct, dur);
+    if (!cine.ended && ct >= dur - 0.2) cineEnd();
+
+    const ctx = cine.ctx;
+    ctx.clearRect(0, 0, cine.w, cine.h);
+
+    // bintang
+    const sa = 1 - rain;
+    if (sa > 0.02) {
+        for (const s of cine.stars) {
+            ctx.globalAlpha = sa * (0.45 + 0.55 * Math.sin(ts / 700 + s.ph));
+            ctx.fillStyle = '#fff6d6';
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    // hujan
+    if (rain > 0.02) {
+        ctx.strokeStyle = 'rgba(190, 205, 255, 0.38)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const d of cine.drops) {
+            d.y += d.sp * dt; d.x -= d.sp * dt * 0.18;
+            if (d.y > cine.h) { d.y = -d.len; d.x = Math.random() * (cine.w + 120); }
+            if (d.th < rain) { ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.len * 0.18, d.y + d.len); }
+        }
+        ctx.stroke();
+    }
+
+    // daun
+    for (const l of cine.leaves) {
+        l.y += l.vy * dt;
+        l.x += (Math.sin(ts / 1000 * l.sw + l.ph) * 34 - 14) * dt;
+        l.rot += l.vr * dt;
+        if (l.y > cine.h + 20) { l.y = -20; l.x = Math.random() * cine.w; }
+        if (l.x < -20) l.x = cine.w + 10;
+        if (l.th < leaf) drawLeaf(ctx, l);
+    }
+
+    cine.raf = requestAnimationFrame(cineFrame);
+}
+
+/* ---------- Mulai / selesai / tutup ---------- */
+function startCine() {
+    const audio = document.getElementById('myAudio');
+    cine.ended = false; cine.idx = -1; cine.recIdx = 0; cine.recTimes = [];
+    document.getElementById('cine-end').classList.remove('show');
+    document.getElementById('cine-rec-box').classList.toggle('show', CINE_REC);
+    document.getElementById('cine-rec').value = '';
+    document.getElementById('cine-rec-next').textContent = CINE_REC ? 'Baris 1: ' + CINE_LINES[0].text.replace(/\[\[|\]\]/g, '').replace('|', ' / ') : '';
+    showLine(-1);
+    document.getElementById('cine-text').innerHTML = '';
+
+    cine.fake = false;
+    cine.fakeStart = performance.now();
+    try { audio.currentTime = 0; } catch (e) {}
+    const pr = audio.play();
+    if (pr && pr.catch) pr.catch(() => { cine.fake = true; cine.fakeStart = performance.now(); });
+    setPlayerUi(true);
+
+    cancelAnimationFrame(cine.raf);
+    cine.last = performance.now();
+    cine.raf = requestAnimationFrame(cineFrame);
+}
+
+function openCine() {
+    if (cine.open) return;
+    cine.open = true;
+    const el = document.getElementById('cine');
+    el.classList.add('open');
+    el.setAttribute('aria-hidden', 'false');
+    buildSkyline();
+    resizeCine();
+    initParticles();
+    startCine();
+}
+
+function cineEnd() {
+    if (cine.ended) return;
+    cine.ended = true;
+    document.getElementById('cine-end').classList.add('show');
+    setPlayerUi(false);
+}
+
+function closeCine() {
+    if (!cine.open) return;
+    cine.open = false;
+    cancelAnimationFrame(cine.raf);
+    const el = document.getElementById('cine');
+    el.classList.remove('open');
+    el.setAttribute('aria-hidden', 'true');
+    document.getElementById('myAudio').pause();
+    setPlayerUi(false);
+    document.getElementById('cine-text').innerHTML = '';
+    document.getElementById('cine-end').classList.remove('show');
+}
+
+// Mode rekam: tekan tombol/spasi tiap baris mau muncul → waktunya tercatat
+function cineMark() {
+    if (!CINE_REC || !cine.open || cine.recIdx >= CINE_LINES.length) return;
+    const i = cine.recIdx++;
+    cine.recTimes[i] = +cineTime().toFixed(1);
+    cine.idx = i;
+    showLine(i);
+    document.getElementById('cine-rec').value = JSON.stringify(cine.recTimes);
+    const nx = CINE_LINES[i + 1];
+    document.getElementById('cine-rec-next').textContent =
+        nx ? `Baris ${i + 2}: ` + nx.text.replace(/\[\[|\]\]/g, '').replace('|', ' / ') : 'Selesai. Salin angka di bawah ke CINE_TIMES.';
+}
+
+document.getElementById('myAudio').addEventListener('ended', () => {
+    if (cine.open) cineEnd(); else setPlayerUi(false);
+});
+window.addEventListener('resize', () => { if (cine.open) { resizeCine(); initParticles(); } });
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeCine();
+    if (e.key === ' ' && CINE_REC && cine.open) { e.preventDefault(); cineMark(); }
+});

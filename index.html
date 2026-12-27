@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>For Lisa // Thankful</title>
     <link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Patrick+Hand&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -259,6 +260,56 @@
             <source src="lagu.mp3" type="audio/mpeg">
         </audio>
         <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+    </div>
+
+    <!-- ===== TOMBOL MODE MALAM ===== -->
+    <button id="cine-btn" onclick="openCine()" type="button">🌙 <span class="cine-btn-text">mode malam</span></button>
+
+    <!-- ===== MODE CINEMATIC (hujan, lampu jalan, pesan sinkron lagu) ===== -->
+    <div id="cine" aria-hidden="true">
+        <div class="cine-sky"></div>
+        <div class="cine-moon"></div>
+        <canvas id="cine-canvas"></canvas>
+
+        <svg id="cine-skyline" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg"></svg>
+
+        <div class="cine-lamp" style="left: 16%;"><i class="cine-lamp-head"></i><i class="cine-cone"></i></div>
+        <div class="cine-lamp" style="left: 76%;"><i class="cine-lamp-head"></i><i class="cine-cone"></i></div>
+        <div class="cine-ground"></div>
+
+        <!-- Dua siluet berpayung (gambar orisinal) -->
+        <svg class="cine-couple" viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 56 Q60 -4 112 56 Q97 48 84 56 Q72 47 60 56 Q48 47 36 56 Q23 48 8 56 Z" fill="#d0602a"/>
+            <path d="M8 56 Q60 -4 112 56" fill="none" stroke="#f0a060" stroke-width="1.5" opacity="0.6"/>
+            <line x1="60" y1="56" x2="60" y2="118" stroke="#0a0d1f" stroke-width="2.5"/>
+            <circle cx="43" cy="82" r="8" fill="#0a0d1f"/>
+            <path d="M31 92 Q43 86 55 92 L57 138 L29 138 Z" fill="#0a0d1f"/>
+            <rect x="35" y="136" width="6" height="20" rx="3" fill="#0a0d1f"/>
+            <rect x="45" y="136" width="6" height="20" rx="3" fill="#0a0d1f"/>
+            <circle cx="77" cy="86" r="7" fill="#0a0d1f"/>
+            <path d="M66 95 Q77 90 88 95 L90 140 L64 140 Z" fill="#0a0d1f"/>
+            <rect x="68" y="138" width="6" height="18" rx="3" fill="#0a0d1f"/>
+            <rect x="78" y="138" width="6" height="18" rx="3" fill="#0a0d1f"/>
+        </svg>
+
+        <div class="cine-vignette"></div>
+
+        <div id="cine-text"></div>
+
+        <button class="cine-close" onclick="closeCine()" type="button" aria-label="Tutup">✕</button>
+        <div class="cine-progress"><div id="cine-bar"></div></div>
+
+        <div id="cine-end">
+            <button class="cine-end-btn" onclick="startCine()" type="button">ulang 🌙</button>
+            <button class="cine-end-btn" onclick="closeCine()" type="button">tutup</button>
+        </div>
+
+        <!-- Mode rekam waktu (buka web dengan ?rekam di belakang link) -->
+        <div id="cine-rec-box">
+            <button class="cine-end-btn" onclick="cineMark()" type="button">tandai baris berikutnya (spasi)</button>
+            <p id="cine-rec-next"></p>
+            <textarea id="cine-rec" readonly rows="3"></textarea>
+        </div>
     </div>
 
     <script src="script.js"></script>
