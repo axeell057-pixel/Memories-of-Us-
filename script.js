@@ -567,23 +567,23 @@ const CINE_LINES = [
     { t: 20,  text: 'Kadang aku mikir,|kok bisa ya kita [[ketemu]].' },
     { t: 34,  text: 'Padahal awalnya|cuma obrolan [[random]].' },
     { t: 48,  text: 'Tapi dari obrolan kecil itu,|hariku jadi lebih [[seru]].' },
-    { t: 62,  text: 'Aku bingung jelasinnya,|tapi ngobrol sama kamu itu [[nyaman]].' },
-    { t: 76,  text: 'Sama kamu, aku bisa|[[jadi diriku sendiri]].' },
+    { t: 62,  text: 'Aku bingung ngomongnya,|tapi ngobrol sama kamu itu [[nyaman]].' },
+    { t: 76,  text: 'With you, i can be|[[myself]].' },
     { t: 90,  text: 'Dan aku suka caramu|[[ngerespon]] hal-hal kecil.' },
     { t: 104, text: 'Hal-hal kecil yang mungkin|kamu [[nggak sadar]] lakuin.' },
     { t: 118, text: 'Kalau lagi capek,|[[istirahat]] ya.' },
     { t: 132, text: 'Kamu nggak harus selalu|[[baik-baik aja]].' },
-    { t: 146, text: 'Kalau seneng, [[cerita]].|Kalau sedih, [[cerita]] juga.' },
-    { t: 160, text: 'Atau kalau cuma pengen ngobrol,|[[aku di sini]].' },
+    { t: 146, text: 'Kalau seneng, [[cerita]].|Kalau sedih, [[talk]] to me.' },
+    { t: 160, text: 'Atau kalau cuma pengen ngobrol,|[[i will always listen]] to you.' },
     { t: 174, text: 'Di luar boleh [[hujan]],|asal kita [[nggak sendirian]].' },
     { t: 188, text: 'Udah [[{days} hari]]|kita jalanin takdir bareng.' },
-    { t: 202, text: 'Dan 10 Desember itu,|jadi hari yang [[nggak bakal kulupa]].' },
-    { t: 216, text: '[[Es krim]], photobooth, nonton bareng...|semuanya jadi [[memori favoritku]].' },
+    { t: 202, text: 'Dan 10 Desember itu,|jadi hari yang [[i will never forget]].' },
+    { t: 216, text: '[[Es krim]], photobooth, nonton bareng, bahkan cosplay|semuanya jadi [[memori favoritku]].' },
     { t: 230, text: 'Makasih udah [[hadir]]|di hidupku, Lisa.' },
     { t: 244, text: 'Im really glad|[[i met you]].' },
-    { t: 258, text: 'Masih banyak [[cerita]]|yang pengen kita bikin.' },
+    { t: 258, text: 'Masih banyak [[cerita]]|yang bakalan kita bikin.' },
     { t: 272, text: '[[Pelan-pelan]] aja ya.|Aku [[nggak kemana-mana]].' },
-    { t: 292, text: 'Terimakasih, [[Lisa]]. 💛|— Axell' }
+    { t: 292, text: 'Terimakasih, [[Lisa]]. 💛|— Axell ur boyfriend' }
 ];
 
 // Hasil mode rekam (opsional): isi dengan array detik, contoh [6.2, 19.8, ...]
